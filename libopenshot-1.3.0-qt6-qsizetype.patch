@@ -1,0 +1,11 @@
+--- a/src/VulkanFrameImage.cpp	2026-12-07 04:17:14.000000000 +0100
++++ b/src/VulkanFrameImage.cpp	2026-12-08 17:03:06.156152837 +0100
+@@ -179,7 +179,7 @@
+     Check(sws_setColorspaceDetails(scaler, coefficients, cpu->color_range == AVCOL_RANGE_JPEG,
+         coefficients, 1, 0, 1 << 16, 1 << 16), "Set readback color conversion");
+     uint8_t* output[] = {result.bits(), nullptr, nullptr, nullptr};
+-    int strides[] = {result.bytesPerLine(), 0, 0, 0};
++    int strides[] = {static_cast<int>(result.bytesPerLine()), 0, 0, 0};
+     checkpoint("pixel conversion begin");
+     Check(sws_scale(scaler, cpu->data, cpu->linesize, 0, cpu->height, output, strides), "Convert readback pixels");
+     checkpoint("pixel conversion complete; QImage conversion begin");

@@ -1,14 +1,15 @@
 %define _disable_ld_no_undefined 1
-%define major	33
-%define oldlibname %mklibname openshot 25
-%define libname	%mklibname openshot
+%define major	34
+%define oldlibname %mklibname openshot
+%define olderlibname %mklibname openshot 25
+%define libname	%mklibname openshot %{major}
 %define devname	%mklibname openshot -d
 
 %define with_ruby	1
 
 Name:		libopenshot
-Version:	1.1.1
-Release:	3
+Version:	1.3.0
+Release:	1
 Summary:	Library for creating and editing videos
 License:	LGPLv3+
 Group:		System/Libraries
@@ -16,9 +17,11 @@ URL:		https://www.openshot.org/
 Source0:	https://github.com/OpenShot/libopenshot/archive/v%{version}/%{name}-%{version}.tar.gz
 # Local helpers named lerp() clash with std::lerp once libstdc++ math.h
 # imports it. Cooker builds this tree as C++20.
-Patch0:		libopenshot-1.1.0-lerp.patch
-# OpenCV 5.1 removed the Mat_ comma initializer (Mat_ << a, b, c).
-Patch1:		libopenshot-1.1.1-opencv51-mat.patch
+Patch0:		libopenshot-1.3.0-lerp.patch
+# QOpenGLWidget is not provided by Qt6::Widgets.
+Patch1:		libopenshot-1.3.0-qt6-opengl.patch
+# Qt6 QImage::bytesPerLine() is qsizetype. Clang rejects that in an int initializer.
+Patch2:		libopenshot-1.3.0-qt6-qsizetype.patch
 
 BuildRequires:	cmake
 BuildRequires:	ninja
@@ -32,7 +35,7 @@ BuildRequires:	ffmpeg-devel
 %if %{with_ruby}
 BuildRequires:	pkgconfig(ruby)
 %endif
-BuildRequires:	openshot-audio-devel >= 1.0.2
+BuildRequires:	openshot-audio-devel >= 1.2.0
 # OpenShotAudioConfig.cmake calls find_dependency(ALSA).
 BuildRequires:	pkgconfig(alsa)
 BuildRequires:	pkgconfig(python3)
@@ -42,6 +45,10 @@ BuildRequires:	pkgconfig(Qt6Core)
 BuildRequires:	pkgconfig(Qt6Gui)
 BuildRequires:	pkgconfig(Qt6Widgets)
 BuildRequires:	pkgconfig(Qt6Svg)
+BuildRequires:	pkgconfig(Qt6OpenGL)
+BuildRequires:	pkgconfig(Qt6OpenGLWidgets)
+BuildRequires:	pkgconfig(vulkan)
+BuildRequires:	/usr/bin/glslangValidator
 BuildRequires:	pkgconfig(libpipewire-0.3)
 BuildRequires:	pkgconfig(libspa-0.2)
 BuildRequires:	pkgconfig(gio-2.0)
@@ -60,6 +67,11 @@ visit <http://www.openshot.org/>.
 Summary:	OpenShot Library
 Group:		System/Libraries
 %rename		%{oldlibname}
+%rename		%{olderlibname}
+# GetVersion() is new in libopenshot-audio 1.2.0. The SONAME is still .so.10.
+Requires:	%{mklibname openshot-audio 10} >= 1.2.0
+# Vulkan is dlopened. The editor still runs on the CPU without it.
+Recommends:	%{mklibname vulkan 1}
 
 %description -n	%{libname}
 OpenShot Library (libopenshot) is an open-source project
@@ -107,7 +119,8 @@ applications that use %{name}.
 %autosetup -p1
 %cmake \
 	-DENABLE_MAGICK=OFF \
-	-DENABLE_TESTS=OFF \
+	-DBUILD_TESTING=OFF \
+	-DENABLE_GPU_FRAME=ON \
 	-DUSE_QT6=ON \
 	-G Ninja
 
@@ -122,6 +135,7 @@ export LD_LIBRARY_PATH=$(pwd)/build/src:$LD_LIBRARY_PATH
 %{_libdir}/libopenshot.so.%{major}
 %{_libdir}/libopenshot.so.%{version}
 %{_libdir}/libopenshot-wayland-capture.so
+%{_docdir}/libopenshot/
 #{_libdir}/libopenshot_protobuf.so.%{version}
 #{_libdir}/libopenshot_protobuf.so.%{major}
 

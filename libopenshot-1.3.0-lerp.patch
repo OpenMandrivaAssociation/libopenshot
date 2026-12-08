@@ -1,7 +1,7 @@
 diff -ruN a/src/effects/AnalogTape.cpp b/src/effects/AnalogTape.cpp
---- a/src/effects/AnalogTape.cpp	2026-11-01 01:16:00.877590214 +0100
-+++ b/src/effects/AnalogTape.cpp	2026-11-01 01:16:00.878031761 +0100
-@@ -43,7 +43,7 @@
+--- a/src/effects/AnalogTape.cpp	2026-12-08 16:40:18.205658526 +0100
++++ b/src/effects/AnalogTape.cpp	2026-12-08 16:40:18.205726947 +0100
+@@ -49,7 +49,7 @@
  	info.has_audio = false;
  }
  
@@ -9,8 +9,8 @@ diff -ruN a/src/effects/AnalogTape.cpp b/src/effects/AnalogTape.cpp
 +static inline float openshot_lerp(float a, float b, float t) { return a + (b - a) * t; }
  
  std::shared_ptr<Frame> AnalogTape::GetFrame(std::shared_ptr<Frame> frame,
- 																						int64_t frame_number) {
-@@ -137,7 +137,7 @@
+ 																						int64_t frame_number) { return RenderFrame(frame,frame_number,true); }
+@@ -162,7 +162,7 @@
  	const float k_stripe = stripe.GetValue(frame_number);
  	const float k_bands = staticBands.GetValue(frame_number);
  
@@ -18,8 +18,8 @@ diff -ruN a/src/effects/AnalogTape.cpp b/src/effects/AnalogTape.cpp
 +	int r_y = std::round(openshot_lerp(0.0f, 2.0f, k_soft) * inverse_scale_x);
  	if (k_noise > 0.6f)
  		r_y = std::min(r_y, 1);
- 	if (r_y > 0) {
-@@ -149,8 +149,8 @@
+ 	if (!surface && r_y > 0) {
+@@ -174,8 +174,8 @@
  		Y.swap(tmpY);
  	}
  
@@ -29,8 +29,8 @@ diff -ruN a/src/effects/AnalogTape.cpp b/src/effects/AnalogTape.cpp
 +	int r_c = std::round(openshot_lerp(0.0f, 3.0f, k_bleed) * inverse_scale_x);
  	float sat = 1.0f - 0.30f * k_bleed;
  	float shift_h = shift * 0.5f;
- #ifdef _OPENMP
-@@ -195,20 +195,20 @@
+     if(!surface) {
+@@ -224,20 +224,20 @@
  	uint32_t SCHED_SEED = SEED ^ fnv1a_32(schedSalt, 0x9e3779b9u);
  	const float PI = 3.14159265358979323846f;
  
@@ -57,7 +57,7 @@ diff -ruN a/src/effects/AnalogTape.cpp b/src/effects/AnalogTape.cpp
  	float Nburst = 1.0f + 2.0f * k_bands;
  
  	struct Band { float center; double t0; };
-@@ -314,10 +314,10 @@
+@@ -351,10 +351,10 @@
  		}
  	}
  
@@ -73,9 +73,9 @@ diff -ruN a/src/effects/AnalogTape.cpp b/src/effects/AnalogTape.cpp
  	for (int y = 0; y < h; ++y) {
  		const float y_ref = static_cast<float>(y) * reference_scale_y;
 diff -ruN a/src/effects/DenoiseImage.cpp b/src/effects/DenoiseImage.cpp
---- a/src/effects/DenoiseImage.cpp	2026-11-01 01:16:00.923824254 +0100
-+++ b/src/effects/DenoiseImage.cpp	2026-11-01 01:16:00.924399803 +0100
-@@ -46,7 +46,7 @@
+--- a/src/effects/DenoiseImage.cpp	2026-12-08 16:40:18.205836918 +0100
++++ b/src/effects/DenoiseImage.cpp	2026-12-08 16:40:18.205895589 +0100
+@@ -52,7 +52,7 @@
  	return t * t * (3.0f - (2.0f * t));
  }
  
@@ -84,7 +84,7 @@ diff -ruN a/src/effects/DenoiseImage.cpp b/src/effects/DenoiseImage.cpp
  	return a + ((b - a) * amount);
  }
  
-@@ -510,10 +510,10 @@
+@@ -551,10 +551,10 @@
  				const float out_chroma_r = out_r - out_y;
  				const float out_chroma_g = out_g - out_y;
  				const float out_chroma_b = out_b - out_y;
@@ -100,9 +100,9 @@ diff -ruN a/src/effects/DenoiseImage.cpp b/src/effects/DenoiseImage.cpp
  
  			uchar* output_pixel = output_pixels + (y * output_stride) + (x * 4);
 diff -ruN a/src/effects/FilmGrain.cpp b/src/effects/FilmGrain.cpp
---- a/src/effects/FilmGrain.cpp	2026-11-01 01:16:00.878605470 +0100
-+++ b/src/effects/FilmGrain.cpp	2026-11-01 01:16:00.879090627 +0100
-@@ -46,7 +46,7 @@
+--- a/src/effects/FilmGrain.cpp	2026-12-08 16:40:18.205983760 +0100
++++ b/src/effects/FilmGrain.cpp	2026-12-08 16:40:18.206036260 +0100
+@@ -52,7 +52,7 @@
  	return static_cast<int>(value + 0.5f);
  }
  
@@ -111,7 +111,7 @@ diff -ruN a/src/effects/FilmGrain.cpp b/src/effects/FilmGrain.cpp
  	return a + ((b - a) * t);
  }
  
-@@ -135,11 +135,11 @@
+@@ -150,11 +150,11 @@
  	const float evolution_value   = clamp01(static_cast<float>(evolution.GetValue(frame_number)));
  	const float coherence_value   = clamp01(static_cast<float>(coherence.GetValue(frame_number)));
  
@@ -127,7 +127,7 @@ diff -ruN a/src/effects/FilmGrain.cpp b/src/effects/FilmGrain.cpp
  	const float temporal_position   = static_cast<float>(frame_number) * temporal_rate;
  	const int   time0               = static_cast<int>(std::floor(temporal_position));
  	const int   time1               = time0 + 1;
-@@ -338,7 +338,7 @@
+@@ -369,7 +369,7 @@
  				}
  				if (use_clump) {
  					const float cluster = clump_col0[s] + (clump_col1[s] - clump_col0[s]) * clump_sx;

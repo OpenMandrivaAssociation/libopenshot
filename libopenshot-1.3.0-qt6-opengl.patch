@@ -1,0 +1,14 @@
+--- a/src/CMakeLists.txt	2026-12-08 16:40:18.206125172 +0100
++++ b/src/CMakeLists.txt	2026-12-08 16:40:18.206163902 +0100
+@@ -469,6 +469,11 @@
+   else()
+     target_sources(openshot PRIVATE Qt/VulkanOpenGLPresenter.cpp Qt/VulkanOpenGLPresenter.h)
+     target_sources(openshot PRIVATE VulkanDecodeTrace.cpp VulkanDecodeTrace.h)
++    # QOpenGLWidget is in Qt6 OpenGLWidgets; Qt6::Widgets does not provide it.
++    if(QT_VERSION_MAJOR EQUAL 6)
++      find_package(Qt6 COMPONENTS OpenGL OpenGLWidgets REQUIRED)
++      target_link_libraries(openshot PRIVATE Qt6::OpenGL Qt6::OpenGLWidgets)
++    endif()
+   endif()
+   find_package(Vulkan REQUIRED)
+   find_program(GLSLANG_VALIDATOR glslangValidator)

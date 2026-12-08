@@ -48,7 +48,7 @@ BuildRequires:	pkgconfig(Qt6Svg)
 BuildRequires:	pkgconfig(Qt6OpenGL)
 BuildRequires:	pkgconfig(Qt6OpenGLWidgets)
 BuildRequires:	pkgconfig(vulkan)
-BuildRequires:	/usr/bin/glslangValidator
+BuildRequires:	/usr/bin/glslang
 BuildRequires:	pkgconfig(libpipewire-0.3)
 BuildRequires:	pkgconfig(libspa-0.2)
 BuildRequires:	pkgconfig(gio-2.0)

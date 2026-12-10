@@ -9,7 +9,7 @@
 
 Name:		libopenshot
 Version:	1.3.0
-Release:	1
+Release:	2
 Summary:	Library for creating and editing videos
 License:	LGPLv3+
 Group:		System/Libraries
